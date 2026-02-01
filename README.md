@@ -45,7 +45,7 @@ GitHub Activities/
 
 1.  **Clone the repository**:
     ```bash
-    git clone <https://github.com/The-Akarsh/GitHubActivites.git>
+    git clone https://github.com/The-Akarsh/GitHubActivites.git
     cd "GitHub Activities"
     ```
 
