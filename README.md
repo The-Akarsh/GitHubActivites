@@ -1,6 +1,7 @@
 # GitHub Activity CLI
 
 A command-line interface (CLI) application built with Java to fetch and display recent activity for a specified GitHub user. This tool interacts with the GitHub API to retrieve event data and presents it in a structured, color-coded format.
+Created as a sample solution for [GitHub User Activity](https://roadmap.sh/projects/github-user-activity) of [Roadmap.sh](https://roadmap.sh/)
 
 ## Features
 
