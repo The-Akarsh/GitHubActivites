@@ -19,7 +19,7 @@ public class GitHubEvent {
     public String getCreatedAt() {
         return createdAt;
     }
-    public String getFormatedTime(){
+    public String getFormattedTime(){
         ZonedDateTime dateTime = ZonedDateTime.parse(createdAt).withZoneSameInstant(ZoneId.systemDefault());
 //        ZonedDateTime localTime =
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd h:mm:ss a z");

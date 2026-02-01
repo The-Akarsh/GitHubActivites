@@ -5,13 +5,9 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class Main {
-    private static HttpResponse<String> response;
-    private GitHubEvent[] events;
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         String userName = "";
@@ -23,7 +19,7 @@ public class Main {
                 System.out.print("Enter your userName: ");
                 userName = input.nextLine().trim();
                 if(userName.isEmpty())
-                    System.out.println("Error: Username is empty");
+                    System.out.println(Output.RED + "Error: Username is empty" + Output.RESET);
                 else
                     break;
             }
@@ -35,18 +31,31 @@ public class Main {
             System.exit(1);
         }
         input.close();
-        int statusCode = fetch(userName);
-        if(statusCode == 200){
-            System.out.println("Successfully connected to GitHub!");
+        HttpResponse<String> response = fetch(userName);
+        if(response == null) return;
+
+        if(response.statusCode() == 200){
+            System.out.println(Output.GREEN + "Successfully connected to GitHub!" + Output.RESET);
             Gson gson = new Gson();
             GitHubEvent[] events = gson.fromJson(response.body(), GitHubEvent[].class);
-            printEvent(events);
+            if(events.length == 0)
+                System.out.println("No recent GitHub events found!");
+            else
+                Output.printEvent(events);
         }
         else if(response.statusCode() == 404) {
-            System.out.println("User not found!");
+            System.out.println(Output.RED + "User" + userName +" not found. Please check spelling" + Output.RESET);
+        }
+        else if(response.statusCode() == 403) {
+            String message =
+                    """
+                        GitHub rate limit reached.
+                        GitHub only allows 60 requests per hour from unauthorised users
+                        Please try again later""";
+            System.err.println(Output.YELLOW + message +  Output.RESET);
         }
         else {
-            System.out.println("Error: Failed to fetch data. HTTP Status: " + response.statusCode());
+            System.err.println(Output.RED + "Error: Failed to fetch data. HTTP Status: " + response.statusCode() + Output.RESET);
         }
     }
 
@@ -54,9 +63,9 @@ public class Main {
      * Placeholder method to handle the API logic.
      *  @param userName The GitHub handle to query.
      */
-    private static int fetch(String userName) {
-//        System.out.println("Fetching recent activity for: " + userName + "...");
+    private static HttpResponse<String> fetch(String userName) {
         String URL = "https://api.github.com/users/" + userName + "/events";
+        System.out.println("Connecting to GitHub...");
         try{
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
@@ -65,23 +74,10 @@ public class Main {
                     .GET()
                     .build();
 
-            System.out.println("Connecting to GitHub...");
-            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            return response = client.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | InterruptedException e){
-            System.err.println("An error occurred while connecting to the API: " + e.getMessage());
-            return 0;
-        }
-        return response.statusCode();
-    }
-
-    private static void printEvent(GitHubEvent[] events) {
-        System.out.println("---Events ---");
-        System.out.printf("%-30s %-25s %-30s%n%n","Event time","Event type", "Repository");
-        for (GitHubEvent event : events) {
-            System.out.printf("%-30s %-25s %s (%s)%n",event.getFormatedTime()
-                    ,event.getEventType()
-                    ,event.getRepoName()
-                    , event.getRepoURL());
+            System.err.println("Network Error: Unable to reach GitHub. Check your internet connection");
+            return null;
         }
     }
 }
